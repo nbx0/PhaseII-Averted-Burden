@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Estimate the direct impact of influenza vaccination and vaccine-averted illnesses with an extended static compartmental model.">
+  <title>Influenza vaccine-averted burden tool (Phase II)</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="title">
+      <h1>Influenza vaccine-averted burden tool</h1>
+      <span class="subtitle">Phase II static compartmental model &middot; version 2.1 (web)</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="inputs" aria-selected="true">Inputs</button>
+      <button role="tab" data-tab="results">Results</button>
+      <button role="tab" data-tab="scenarios">Scenarios</button>
+      <button role="tab" data-tab="about">About</button>
+    </nav>
+  </header>
+
+  <div class="toolbar">
+    <button type="button" id="btn-example">Load example</button>
+    <button type="button" id="btn-save">Save inputs</button>
+    <label class="filebtn">Open inputs<input type="file" id="file-open" accept="application/json,.json" hidden></label>
+    <button type="button" id="btn-clear" class="danger">Clear inputs</button>
+    <span id="engine-status" class="muted">Loading engine&hellip;</span>
+  </div>
+
+  <main>
+    <section id="tab-inputs" class="tab" role="tabpanel">
+      <div class="legend">
+        <span><i class="sw req"></i>Required</span>
+        <span><i class="sw opt"></i>Optional</span>
+        <span><i class="sw calc"></i>Calculated</span>
+      </div>
+
+      <div class="card">
+        <h2>Identification parameters</h2>
+        <div class="grid2">
+          <label>Country<input type="text" data-path="country" class="opt"></label>
+          <label>Season (first season if modelling several, e.g. 2022/23)<input type="text" data-path="season" class="opt"></label>
+          <label>Target group<input type="text" data-path="target_group" class="opt"></label>
+          <label>Size of target group (average across seasons)<input type="number" min="1" step="1" data-path="pop_size" class="req"></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Model settings</h2>
+        <div class="grid2">
+          <label>Are you estimating the impact of an actual or a hypothetical vaccination program?
+            <select data-path="program" class="req">
+              <option value="actual">1. Actual program</option>
+              <option value="hypothetical">2. Hypothetical program</option>
+            </select>
+          </label>
+          <label>How many months are included in estimation? (min 12, max 48)
+            <input type="number" min="12" max="48" step="1" data-path="months" class="req">
+          </label>
+          <label>First month included in estimation
+            <select data-path="first_month" class="req" id="first-month"></select>
+          </label>
+          <label>How should vaccine effectiveness (VE) wane over time?
+            <select data-path="ve_assumption" class="req">
+              <option value="waning">Waning VE, cubic function (default)</option>
+              <option value="constant">Constant VE for 8 months</option>
+            </select>
+          </label>
+          <label>Use the default year-0 inputs (average across modelled seasons)?
+            <select data-path="default_year0" class="req">
+              <option value="true">Yes</option>
+              <option value="false">No</option>
+            </select>
+          </label>
+        </div>
+        <p class="hint">The first month need not be the first month of the vaccination campaign; starting one or more months earlier shows the advance effect of the campaign. Season 0 is a 12-month warm-up that sets up population immunity and is excluded from results.</p>
+      </div>
+
+      <div id="season-blocks"></div>
+
+      <div class="card run-card">
+        <h2>Run model</h2>
+        <div class="run-row">
+          <label>Monte Carlo simulations<input type="number" min="100" max="50000" step="100" data-path="nsim" class="opt"></label>
+          <label>Random seed<input type="number" min="0" step="1" data-path="seed" class="opt"></label>
+          <button type="button" id="btn-run" class="primary" disabled>Run model</button>
+          <progress id="run-progress" max="1" value="0" hidden></progress>
+          <span id="run-status" class="muted"></span>
+        </div>
+        <div id="input-messages" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="tab-results" class="tab" role="tabpanel" hidden>
+      <div class="card">
+        <div class="results-head">
+          <dl id="results-meta"></dl>
+          <div class="btn-group">
+            <button type="button" id="btn-csv" disabled>Download results (CSV)</button>
+            <button type="button" id="btn-monthly-csv" disabled>Download monthly detail (CSV)</button>
+          </div>
+        </div>
+        <div id="results-messages" aria-live="polite"></div>
+        <div id="results-table" class="table-wrap"><p class="muted">Run the model on the Inputs tab to see results.</p></div>
+        <p class="hint" id="results-note"></p>
+      </div>
+    </section>
+
+    <section id="tab-scenarios" class="tab" role="tabpanel" hidden>
+      <div class="card">
+        <h2>1. Vaccine coverage levels</h2>
+        <p class="hint">Enter alternative annual cumulative coverage in the target group for every modelled season. Up to four coverage levels; the base row shows the coverage entered on the Inputs tab.</p>
+        <div id="scen-coverage" class="table-wrap"></div>
+      </div>
+      <div class="card">
+        <h2>2. Vaccine deployment (timing) strategies</h2>
+        <p class="hint">For each season, enter the percentage of the season's cumulative coverage achieved in each month. For example, if 2% were vaccinated in a month of a season with 10% coverage, enter 20%. Each strategy must total 100% in every season.</p>
+        <div id="scen-strategies"></div>
+      </div>
+      <div class="card run-card">
+        <div class="run-row">
+          <button type="button" id="btn-run-scen" class="primary" disabled>Run scenarios</button>
+          <span id="scen-status" class="muted"></span>
+        </div>
+        <div id="scen-messages" aria-live="polite"></div>
+      </div>
+      <div class="card" id="scen-results-card" hidden>
+        <h2>Scenario results</h2>
+        <label class="inline">I would like to show
+          <select id="scen-metric"></select>
+        </label>
+        <div id="scen-results"></div>
+      </div>
+    </section>
+
+    <section id="tab-about" class="tab" role="tabpanel" hidden>
+      <div class="card prose">
+        <h2>About this tool</h2>
+        <p>This tool estimates the direct impact of influenza vaccination and vaccine-averted illnesses with an extended static compartmental model. It extends the model originally developed by <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0066312" rel="noopener">Kostova et al.</a> and builds on the background chapter of the <a href="https://iris.who.int/items/2127667f-e01c-4b69-b902-cc14db08f297" rel="noopener">WHO Burden of Disease manual</a>.</p>
+        <p>It is a browser version of the Excel workbook <code>Phase 2 data input tool_final.xlsm</code> and its R scripts. The whole model, including the Monte Carlo uncertainty analysis that previously required R, runs locally in your browser as compiled WebAssembly (Rust). No data leaves your computer.</p>
+        <h3>How to use</h3>
+        <ol>
+          <li>On <b>Inputs</b>, enter the identification parameters, model settings, VE estimates with 95% confidence intervals, multipliers, and monthly vaccine coverage and hospitalizations for each season.</li>
+          <li>VE against hospitalization must be equal to or greater than VE against mild illness. If it is entered lower, it is set equal to VE against mild illness (estimate and CI).</li>
+          <li>Multipliers and VE for seasons 2 to 4 are optional; blank values reuse the previous season's value.</li>
+          <li>Click <b>Run model</b>. Point estimates use the inputs as entered; 95% uncertainty intervals come from Monte Carlo simulation (Poisson burden totals, binomial coverage, beta-PERT VE).</li>
+          <li>Optionally, on <b>Scenarios</b>, enter alternative coverage levels and deployment strategies and click <b>Run scenarios</b>.</li>
+          <li>Use <b>Save inputs</b> to keep a copy of your inputs as a JSON file and <b>Open inputs</b> to restore it. Inputs are also kept in this browser between visits.</li>
+        </ol>
+        <h3>Notes</h3>
+        <ul>
+          <li>Season 0 is a 12-month warm-up period. By default it uses the monthly pattern averaged across modelled seasons (no vaccination for a hypothetical program); choose "No" to enter it yourself.</li>
+          <li>Monte Carlo intervals are reproducible for a given seed but differ slightly from the R script's intervals because a different random number generator is used. Point estimates match the R script.</li>
+        </ul>
+        <h3>Disclaimer</h3>
+        <p>The conclusions, findings, and opinions expressed by authors contributing to this work do not necessarily reflect the official position of the U.S. Department of Health and Human Services, the Public Health Service, the Centers for Disease Control and Prevention, or the authors' affiliated institutions.</p>
+        <p>Source code: Apache License 2.0. See the repository README for public domain, privacy and contribution notices.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

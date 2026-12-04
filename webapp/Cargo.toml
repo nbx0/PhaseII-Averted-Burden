@@ -1,0 +1,26 @@
+[package]
+name = "avb_engine"
+version = "0.1.0"
+edition = "2021"
+description = "Averted influenza burden model (Phase II) compiled to WebAssembly"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[[bin]]
+name = "avb"
+path = "src/bin/avb.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

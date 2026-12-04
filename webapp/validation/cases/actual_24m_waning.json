@@ -1,0 +1,30 @@
+{
+  "country": "Exampleland",
+  "season": "2022/23",
+  "target_group": "Adults aged 65 years and older",
+  "pop_size": 1000000,
+  "program": "actual",
+  "months": 24,
+  "first_month": 9,
+  "ve_assumption": "waning",
+  "default_year0": true,
+  "seasons": [
+    {
+      "ve_hosp": { "est": 0.45, "lcl": 0.30, "ucl": 0.57 },
+      "ve_ill": { "est": 0.40, "lcl": 0.28, "ucl": 0.50 },
+      "mult_nonhosp": 10,
+      "mult_ma": 0.45,
+      "mult_deathhosp": 0.08,
+      "death_overall": 0.6
+    },
+    {
+      "ve_hosp": { "est": 0.35, "lcl": 0.20, "ucl": 0.48 },
+      "ve_ill": { "est": 0.30, "lcl": 0.15, "ucl": 0.42 },
+      "mult_nonhosp": 12
+    }
+  ],
+  "coverage": [0.05, 0.20, 0.15, 0.05, 0.02, 0.01, 0, 0, 0, 0, 0, 0,
+               0.06, 0.22, 0.14, 0.04, 0.02, 0, 0, 0, 0, 0, 0, 0],
+  "hosp": [20, 40, 120, 450, 900, 700, 300, 100, 40, 20, 10, 10,
+           30, 60, 200, 600, 1100, 800, 350, 120, 50, 25, 15, 10]
+}

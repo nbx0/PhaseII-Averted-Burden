@@ -8,6 +8,13 @@ This repository contains a Microsoft Excel tool with supporting R scripts to est
 
 A manuscript describing this extended tool is currently under development. This page will be updated with the citation once it is available.
 
+### Web version (no Excel or R required)
+
+The [`webapp/`](webapp) folder contains a browser version of the tool that is deployed as a static GitHub Pages site by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) (enable it under **Settings → Pages → Source: GitHub Actions**). The model, including the Monte Carlo uncertainty intervals that otherwise require R, is written in Rust and compiled to WebAssembly, so it runs entirely in the browser and no data leaves your computer.
+
+- Run locally: `cd webapp && ./build.sh serve`, then open http://localhost:8000 (requires Rust with the `wasm32-unknown-unknown` target and Python 3).
+- Validate against the original R scripts: `cd webapp && ./validation/run_all.sh` (requires R with `dplyr` and `tibble`). Point estimates match the R script to floating-point precision; Monte Carlo intervals agree within simulation error (a different random number generator is used).
+
 ### Enabling Solver (required before first use)
 
 This tool uses Excel's **Solver add-in** through VBA. You must enable Solver

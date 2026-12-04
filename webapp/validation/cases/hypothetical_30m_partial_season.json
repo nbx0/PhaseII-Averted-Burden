@@ -1,0 +1,30 @@
+{
+  "pop_size": 300000,
+  "program": "hypothetical",
+  "months": 30,
+  "ve_assumption": "waning",
+  "default_year0": true,
+  "seasons": [
+    {
+      "ve_hosp": { "est": 0.52, "lcl": 0.36, "ucl": 0.65 },
+      "ve_ill": { "est": 0.41, "lcl": 0.27, "ucl": 0.53 },
+      "mult_nonhosp": 15,
+      "mult_ma": 0.4,
+      "mult_deathhosp": 0.1
+    },
+    {
+      "ve_hosp": { "est": 0.30, "lcl": 0.10, "ucl": 0.46 },
+      "ve_ill": { "est": 0.33, "lcl": 0.18, "ucl": 0.45 }
+    },
+    {
+      "mult_nonhosp": 14,
+      "mult_ma": 0.42
+    }
+  ],
+  "coverage": [0.1, 0.2, 0.1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+               0.05, 0.25, 0.1, 0.05, 0, 0, 0, 0, 0, 0, 0, 0,
+               0.1, 0.3, 0.1, 0, 0, 0],
+  "hosp": [5, 12, 40, 110, 180, 120, 50, 20, 8, 4, 3, 2,
+           6, 15, 50, 130, 160, 100, 45, 18, 8, 5, 3, 2,
+           8, 20, 70, 150, 190, 90]
+}
