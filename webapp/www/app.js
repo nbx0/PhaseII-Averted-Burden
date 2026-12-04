@@ -807,13 +807,20 @@ function init() {
     const file = e.target.files[0];
     e.target.value = "";
     if (!file) return;
+    let obj;
     try {
-      const obj = JSON.parse(await file.text());
-      if (obj === null || typeof obj !== "object" || Array.isArray(obj)) throw new Error("not an inputs object");
-      loadInputs(obj);
+      obj = JSON.parse((await file.text()).replace(/^\uFEFF/, ""));
     } catch (err) {
-      alert(`Could not read inputs file: ${err.message}`);
+      alert(`"${file.name}" is not a valid JSON file (${err.message}).\n\nChoose a file created with "Save inputs".`);
+      return;
     }
+    const known = ["pop_size", "months", "program", "seasons", "coverage", "hosp"];
+    const isInputs = obj !== null && typeof obj === "object" && !Array.isArray(obj) && known.some((k) => k in obj);
+    if (!isInputs) {
+      alert(`"${file.name}" does not contain inputs for this tool.\n\nChoose a file created with "Save inputs".`);
+      return;
+    }
+    loadInputs(obj);
   });
 
   const tab = location.hash.slice(1);
