@@ -156,6 +156,7 @@
         <ul>
           <li>Season 0 is a 12-month warm-up period. By default it uses the monthly pattern averaged across modelled seasons (no vaccination for a hypothetical program); choose "No" to enter it yourself.</li>
           <li>Monte Carlo intervals are reproducible for a given seed but differ slightly from the R script's intervals because a different random number generator is used. Point estimates match the R script.</li>
+          <li>Point estimates can differ from the Excel workbook's Results tab where the workbook is internally inconsistent: its first month of season 1 uses season-0 VE (about 1-2% difference when season-0 and season-1 VE differ), and with manually entered season-0 inputs some sheets still use the default season-0 VE and coverage. This tool follows the R script, which the workbook uses for its uncertainty intervals.</li>
         </ul>
         <h3>Disclaimer</h3>
         <p>The conclusions, findings, and opinions expressed by authors contributing to this work do not necessarily reflect the official position of the U.S. Department of Health and Human Services, the Public Health Service, the Centers for Disease Control and Prevention, or the authors' affiliated institutions.</p>

@@ -14,6 +14,7 @@ The [`webapp/`](webapp) folder contains a browser version of the tool that is de
 
 - Run locally: `cd webapp && ./build.sh serve`, then open http://localhost:8000 (requires Rust with the `wasm32-unknown-unknown` target and Python 3).
 - Validate against the original R scripts: `cd webapp && ./validation/run_all.sh` (requires R with `dplyr` and `tibble`). Point estimates match the R script to floating-point precision; Monte Carlo intervals agree within simulation error (a different random number generator is used).
+- Validate against the Excel workbook itself: `python3 webapp/validation/excel_reference.py <case.json> [--patch-known-issues]` (requires `pycel`) recalculates the workbook with a formula engine, emulating the macros, and compares the monthly table, Results tab and scenario outputs cell by cell. They match exactly except where the workbook is internally inconsistent, where the web version follows the R script: (1) the first month of season 1 splits vaccinated people using season-0 VE, shifting results by about 1-2% when season-0 and season-1 VE differ; (2) and (3) when season-0 inputs are entered manually, some sheets still use the default season-0 VE and coverage. With those cells corrected (`--patch-known-issues`) the workbook and web version agree to about 1e-15. The workbook's Results tab also cannot report a partial final season (e.g. 30 months); the web version does.
 
 ### Enabling Solver (required before first use)
 
